@@ -1,57 +1,31 @@
-from collections import deque
+import cv2
+import matplotlib.pyplot as plt
 
-def bfs_shortest_path(graph, start, goal):
-    queue = deque([start])
-    visited = {start}
-    parent = {start: None}
+img = cv2.imread('image.jpg')
 
-    while queue:
-        current = queue.popleft()
+if img is None:
+    raise FileNotFoundError("Image not found")
 
-        if current == goal:
-            break
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+equal = cv2.equalizeHist(gray)
 
-        for neighbour in graph.get(current, []):
-            if neighbour not in visited:
-                visited.add(neighbour)
-                parent[neighbour] = current
-                queue.append(neighbour)
+plt.subplot(2,2,1)
+plt.imshow(gray, cmap='gray')
+plt.title('Original Image')
 
-    if goal not in visited:
-        return list(visited), None
+plt.subplot(2,2,2)
+plt.imshow(equal, cmap='gray')
+plt.title('Enhanced Image')
 
-    path = []
-    node = goal
+plt.subplot(2,2,3)
+plt.hist(gray.ravel(), bins=256, range=(0,256))
+plt.title('Original Histogram')
 
-    while node is not None:
-        path.append(node)
-        node = parent[node]
+plt.subplot(2,2,4)
+plt.hist(equal.ravel(), bins=256, range=(0,256))
+plt.title('Equalized Histogram')
 
-    path.reverse()
-    return list(visited), path
+plt.tight_layout()
+plt.show()
 
-
-graph = {
-    "A": ["B", "C"],
-    "B": ["A", "D", "E"],
-    "C": ["A", "F"],
-    "D": ["B", "G"],
-    "E": ["B", "G"],
-    "F": ["C", "G"],
-    "G": ["D", "E", "F"]
-}
-
-start = input("Enter starting intersection: ").strip().upper()
-goal = input("Enter destination intersection: ").strip().upper()
-
-if start not in graph or goal not in graph:
-    print("Invalid intersection.")
-else:
-    visited, path = bfs_shortest_path(graph, start, goal)
-    print("Visited intersections:", visited)
-
-    if path:
-        print("Shortest route:", " -> ".join(path))
-        print("Number of roads:", len(path) - 1)
-    else:
-        print("Destination is not reachable from the starting intersection.")
+cv2.imwrite('enhanced.jpg', equal)
