@@ -1,0 +1,57 @@
+from collections import deque
+START = (3, 3, 0)
+GOAL = (0, 0, 1)
+boat_moves = [
+    (1, 0), (2, 0),
+    (0, 1), (0, 2),
+    (1, 1)
+]
+def safe(m_left, c_left):
+    if not (0 <= m_left <= 3 and 0 <= c_left <= 3):
+        return False
+    m_right = 3 - m_left
+    c_right = 3 - c_left
+    left_safe = m_left == 0 or m_left >= c_left
+    right_safe = m_right == 0 or m_right >= c_right
+    return left_safe and right_safe
+def successors(state):
+    m, c, side = state
+    result = []
+    for dm, dc in boat_moves:
+        if side == 0:
+            nm, nc, ns = m - dm, c - dc, 1
+            action = f"Move {dm}M {dc}C left -> right"
+            if dm <= m and dc <= c and safe(nm, nc):
+                result.append(((nm, nc, ns), action))
+        else:
+            nm, nc, ns = m + dm, c + dc, 0
+            action = f"Move {dm}M {dc}C right -> left"
+            if dm <= 3 - m and dc <= 3 - c and safe(nm, nc):
+                result.append(((nm, nc, ns), action))
+    return result
+def solve():
+    queue = deque([START])
+    parent = {START: (None, None)}
+    while queue:
+        state = queue.popleft()
+        if state == GOAL:
+            path = []
+            while parent[state][0] is not None:
+                prev, action = parent[state]
+                path.append((action, state))
+                state = prev
+            path.reverse()
+            return path
+        for nxt, action in successors(state):
+            if nxt not in parent:
+                parent[nxt] = (state, action)
+                queue.append(nxt)
+    return None
+solution = solve()
+if solution:
+    print("Safe crossing sequence:")
+    for i, (action, state) in enumerate(solution, 1):
+        print(f"{i}. {action} -> state {state}")
+    print("Total crossings:", len(solution))
+else:
+    print("No solution found.")
